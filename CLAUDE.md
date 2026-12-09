@@ -77,6 +77,14 @@ Auth uses JWT in an HTTP-only cookie (or `Authorization: Bearer`). Logout blackl
 - **`features/stories/`** — story bank page
 - **`services/api.js`** — one axios instance (cookie + Bearer token) and `errorMessage()`; feature APIs in `features/*/services/*.api.js`
 - Icons: `lucide-react`
+- **`ui/`** — the shared UI kit: `Tabs` (sliding indicator), `Skeleton`, `FeedbackProvider` (toasts and the confirm dialog; use `useToast()` and `useConfirm()` from `ui/feedback-context.js`, never `window.confirm`), `ThemeToggle`, `TopProgress`, and hooks (`useCountUp`, `useInView`, `useScrolled`, `useStuck`)
+- **Routing** — `app.routes.jsx` lazy-loads every page except the landing page; signed-in pages are children of one `Protected` + `AppShell` layout route, so the top bar stays put. Links use `viewTransition` for page transitions. Report tabs are lazy too and preload on hover.
+- **Theme** — light and dark tokens in `styles/_theme.scss`; `data-theme` on `<html>` overrides the system setting. Respect `prefers-reduced-motion` for any new animation.
+
+## Deployment
+
+- **Render** — `render.yaml` is a Blueprint for both services: `lazycv-api` (Node, `Backend/`) and `lazycv-app` (static site, `Frontend/dist`, SPA rewrite). The app gets the API's host through `VITE_API_URL`. Secrets (`MONGO_URI`, `ANTHROPIC_API_KEY`, email, `GITHUB_TOKEN`) are entered in Render, never committed.
+- **Vercel** — `Frontend/vercel.json` works for the frontend alone (set `VITE_API_URL` to the API's URL in the Vercel project).
 
 ### Key conventions
 - Resume upload is `multipart/form-data` with field `"resume"`, PDF only, 3 MB.

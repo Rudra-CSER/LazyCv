@@ -1,32 +1,39 @@
-// Design tokens. Warm paper, ink, one deep green accent, plain status colours.
-$paper: #f6f3ec;
-$paper-2: #efeae0;
-$card: #fffdf9;
-$ink: #1f1d1a;
-$ink-2: #57524a;
-$ink-3: #8b857a;
-$line: #e2dccf;
-$line-2: #d2cab9;
+// Design tokens. Colours live in CSS variables (see _theme.scss) so light and dark share one stylesheet.
+$paper: var(--paper);
+$paper-2: var(--paper-2);
+$card: var(--card);
+$ink: var(--ink);
+$ink-2: var(--ink-2);
+$ink-3: var(--ink-3);
+$line: var(--line);
+$line-2: var(--line-2);
 
-$accent: #24564a;
-$accent-2: #1a4037;
-$accent-soft: #e3eee9;
+$accent: var(--accent);
+$accent-2: var(--accent-2);
+$accent-soft: var(--accent-soft);
+$on-accent: var(--on-accent);
 
-$ok: #2f7a4f;
-$ok-soft: #e4f1e8;
-$warn: #a76a12;
-$warn-soft: #f7ecd8;
-$bad: #b23b2e;
-$bad-soft: #f6e3df;
+$ok: var(--ok);
+$ok-soft: var(--ok-soft);
+$warn: var(--warn);
+$warn-soft: var(--warn-soft);
+$bad: var(--bad);
+$bad-soft: var(--bad-soft);
 $mark: #f2c14e;
 
-$font-display: "Fraunces", Georgia, "Times New Roman", serif;
+/// A theme colour at some opacity, e.g. alpha(accent, 0.2)
+@function alpha($name, $a) {
+  @return color-mix(in srgb, var(--#{$name}) #{$a * 100%}, transparent);
+}
+
+$font-display: "Inter Tight", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 $font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 
-$r-sm: 6px;
-$r: 10px;
-$r-lg: 16px;
-$shadow: 0 1px 2px rgba(31, 29, 26, 0.05), 0 4px 16px rgba(31, 29, 26, 0.05);
+$r-sm: 8px;
+$r: 12px;
+$r-lg: 18px;
+$shadow: var(--shadow);
+$shadow-lg: var(--shadow-lg);
 
 $s1: 4px;
 $s2: 8px;
@@ -37,4 +44,12 @@ $s6: 32px;
 $s7: 48px;
 $s8: 72px;
 
+// Motion: one easing family so everything moves the same way
+$ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+$ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+$fast: 140ms;
+$med: 260ms;
+$slow: 520ms;
+
+$bar-h: 60px;
 $bp-md: 820px;

@@ -22,7 +22,9 @@ const app = express();
 const allowedOrigins = (process.env.CLIENT_ORIGINS || "")
   .split(",")
   .map((o) => o.trim().replace(/\/$/, ""))
-  .filter(Boolean);
+  .filter(Boolean)
+  // A bare host name (as Render's blueprint passes it) means its https origin.
+  .map((o) => (/^https?:\/\//.test(o) ? o : `https://${o}`));
 if (!allowedOrigins.length) {
   console.warn("CLIENT_ORIGINS is not set, so the API accepts requests from any origin.");
 }

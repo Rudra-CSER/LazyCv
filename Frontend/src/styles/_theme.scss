@@ -1,0 +1,51 @@
+// Light and dark palettes. data-theme on <html> overrides the system setting.
+@mixin light {
+  color-scheme: light;
+  --paper: #f7f6f2;
+  --paper-2: #efede6;
+  --card: #ffffff;
+  --ink: #16191b;
+  --ink-2: #4f5752;
+  --ink-3: #848c87;
+  --line: #e5e3dc;
+  --line-2: #d3d0c6;
+  --accent: #1f6b56;
+  --accent-2: #165140;
+  --accent-soft: #e1f0ea;
+  --on-accent: #ffffff;
+  --ok: #2b7a4b;
+  --ok-soft: #e3f2e8;
+  --warn: #a2660f;
+  --warn-soft: #f8edd9;
+  --bad: #b23b2e;
+  --bad-soft: #f8e4e0;
+  --shadow: 0 1px 2px rgb(22 25 27 / 0.04), 0 6px 20px rgb(22 25 27 / 0.05);
+  --shadow-lg: 0 2px 6px rgb(22 25 27 / 0.06), 0 24px 60px rgb(22 25 27 / 0.14);
+}
+@mixin dark {
+  color-scheme: dark;
+  --paper: #0e1311;
+  --paper-2: #18201c;
+  --card: #141b18;
+  --ink: #e7ece9;
+  --ink-2: #a7b2ac;
+  --ink-3: #75817b;
+  --line: #232d28;
+  --line-2: #33403a;
+  --accent: #5cc4a1;
+  --accent-2: #82d6ba;
+  --accent-soft: #14342a;
+  --on-accent: #06120d;
+  --ok: #5cc489;
+  --ok-soft: #13301f;
+  --warn: #e2a94b;
+  --warn-soft: #33280f;
+  --bad: #f07b6c;
+  --bad-soft: #3a1b17;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25);
+  --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.35), 0 24px 60px rgb(0 0 0 / 0.5);
+}
+
+:root { @include light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { @include dark; } }
+:root[data-theme="dark"] { @include dark; }

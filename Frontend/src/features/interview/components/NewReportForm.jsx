@@ -17,6 +17,7 @@ const NewReportForm = () => {
   const [file, setFile] = useState(null);
   const [error, setError] = useState("");
   const [step, setStep] = useState(0);
+  const [over, setOver] = useState(false);
   const inputRef = useRef(null);
 
   const pickFile = (f) => {
@@ -48,8 +49,9 @@ const NewReportForm = () => {
   if (loading) {
     return (
       <div className="card generating" aria-live="polite">
-        <div className="spinner spinner--lg" />
+        <div className="generating__orb" aria-hidden="true" />
         <h3>Building your report</h3>
+        <div className="generating__bar" aria-hidden="true"><span style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} /></div>
         <ol className="generating__steps">
           {STEPS.map((s, i) => (
             <li key={s} className={i < step ? "done" : i === step ? "current" : ""}>{s}</li>
@@ -91,9 +93,10 @@ const NewReportForm = () => {
           </div>
         ) : (
           <label
-            className="dropzone"
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => { e.preventDefault(); pickFile(e.dataTransfer.files?.[0]); }}
+            className={`dropzone${over ? " is-over" : ""}`}
+            onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+            onDragLeave={() => setOver(false)}
+            onDrop={(e) => { e.preventDefault(); setOver(false); pickFile(e.dataTransfer.files?.[0]); }}
           >
             <FileUp />
             <span><strong>Choose a PDF</strong> or drop it here</span>

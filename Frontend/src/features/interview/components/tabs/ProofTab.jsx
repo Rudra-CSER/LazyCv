@@ -3,10 +3,12 @@ import { Github, Hammer, CheckCircle2, XCircle, Clock, Trash2, AlertCircle, Plus
 import { listProof, createProof, verifyProof, addProofToResume, deleteProof } from "../../services/interview.api";
 import { errorMessage } from "../../../../services/api";
 import Spinner from "../../../../components/Spinner";
+import { useConfirm } from "../../../../ui/feedback-context";
 
 const asArray = (v) => (Array.isArray(v) ? v : v ? [v] : []);
 
 const Project = ({ project, onChange, onDelete, patch, hasResume, openTab }) => {
+  const confirm = useConfirm();
   const [repoUrl, setRepoUrl] = useState(project.repoUrl || "");
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -33,7 +35,7 @@ const Project = ({ project, onChange, onDelete, patch, hasResume, openTab }) => 
         </div>
         <div className="row">
           {project.estimatedHours && <span className="tiny row"><Clock size={14} /> about {project.estimatedHours} h</span>}
-          <button className="btn btn--ghost btn--sm btn--danger" aria-label="Delete project" onClick={() => run("delete", async () => { await deleteProof(project._id); onDelete(project._id); })}>
+          <button className="btn btn--ghost btn--sm btn--danger" aria-label="Delete project" onClick={async () => { if (await confirm({ title: "Delete this project?", confirmLabel: "Delete project", danger: true })) run("delete", async () => { await deleteProof(project._id); onDelete(project._id); }); }}>
             <Trash2 />
           </button>
         </div>

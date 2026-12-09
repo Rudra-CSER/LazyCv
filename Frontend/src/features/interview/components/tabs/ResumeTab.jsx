@@ -4,6 +4,7 @@ import { buildTailoredResume, updateResumeLine } from "../../services/interview.
 import { errorMessage } from "../../../../services/api";
 import { resumeSections, allResumeLines, lineState } from "../../resumeLines";
 import Empty from "../../../../components/Empty";
+import { useConfirm, useToast } from "../../../../ui/feedback-context";
 
 const STATE = {
   traced: { label: "Traced", tone: "ok", Icon: CheckCircle2 },
@@ -80,6 +81,8 @@ const Line = ({ line, compact, onChange, onPractise }) => {
 };
 
 const ResumeTab = ({ report, patch, openTab }) => {
+  const confirm = useConfirm();
+  const toast = useToast();
   const tr = report.tailoredResume;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -96,12 +99,13 @@ const ResumeTab = ({ report, patch, openTab }) => {
   }, [tr]);
 
   const build = async () => {
-    if (tr && !window.confirm("Rebuild the tailored resume? Your edits and confirmations will be replaced. Proof projects stay.")) return;
+    if (tr && !(await confirm({ title: "Rebuild the tailored resume?", body: "Your edits and confirmations will be replaced. Proof projects stay.", confirmLabel: "Rebuild" }))) return;
     setBusy(true);
     setError("");
     try {
       const data = await buildTailoredResume(report._id);
       patch({ tailoredResume: data.tailoredResume, tailoredAt: data.tailoredAt });
+      toast(tr ? "Tailored resume rebuilt" : "Tailored resume ready");
     } catch (e) {
       setError(errorMessage(e));
     } finally {

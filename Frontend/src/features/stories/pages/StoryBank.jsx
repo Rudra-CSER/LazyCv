@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { BookOpen, Wand2, MessageCircle, PenLine, Trash2, Pencil, Check, X, AlertCircle, Send } from "lucide-react";
-import AppShell from "../../../components/AppShell";
+import { useConfirm, useToast } from "../../../ui/feedback-context";
+import { SkeletonList } from "../../../ui/Skeleton";
 import Empty from "../../../components/Empty";
 import Spinner from "../../../components/Spinner";
 import { listStories, createStory, updateStory, deleteStory, extractStories, guideStory } from "../services/story.api";
@@ -56,8 +57,8 @@ const StoryForm = ({ initial, onSave, onCancel, saveLabel = "Save story" }) => {
   );
 };
 
-const StoryCard = ({ story, onEdit, onDelete }) => (
-  <article className="card story">
+const StoryCard = ({ story, onEdit, onDelete, index = 0 }) => (
+  <article className="card card--hover story enter" style={{ "--i": Math.min(index, 8) }}>
     <header className="spread">
       <h3>{story.title}</h3>
       <div className="row">
@@ -140,6 +141,8 @@ const Guided = ({ onDone, onCancel }) => {
 };
 
 const StoryBank = () => {
+  const confirm = useConfirm();
+  const toast = useToast();
   const [stories, setStories] = useState(null);
   const [mode, setMode] = useState(null); // "write" | "guide" | "extract"
   const [editing, setEditing] = useState(null);
@@ -182,18 +185,20 @@ const StoryBank = () => {
   };
 
   const remove = async (story) => {
-    if (!window.confirm(`Delete "${story.title}"?`)) return;
+    const ok = await confirm({ title: `Delete "${story.title}"?`, body: "This can't be undone.", confirmLabel: "Delete story", danger: true });
+    if (!ok) return;
     try {
       await deleteStory(story._id);
       setStories((list) => list.filter((s) => s._id !== story._id));
+      toast("Story deleted");
     } catch (e) {
       setError(errorMessage(e));
     }
   };
 
   return (
-    <AppShell>
-      <div className="page-head">
+    <div className="page">
+      <div className="page-head enter">
         <h1>Story bank</h1>
         <p className="muted">Your real STAR stories, saved once. Behavioral answers in every report are written from these.</p>
       </div>
@@ -253,15 +258,15 @@ const StoryBank = () => {
 
       <section className="stack">
         <h2>Saved stories {stories && <span className="muted">({stories.length})</span>}</h2>
-        {!stories ? <Spinner label="Loading stories" /> : stories.length === 0 ? (
+        {!stories ? <SkeletonList rows={3} label="Loading stories" /> : stories.length === 0 ? (
           <Empty icon={BookOpen} title="No stories yet">Three or four good stories cover most behavioral questions.</Empty>
         ) : (
           <div className="story-grid">
-            {stories.map((s) => <StoryCard key={s._id} story={s} onEdit={() => setEditing(s)} onDelete={() => remove(s)} />)}
+            {stories.map((s, i) => <StoryCard key={s._id} index={i} story={s} onEdit={() => setEditing(s)} onDelete={() => remove(s)} />)}
           </div>
         )}
       </section>
-    </AppShell>
+    </div>
   );
 };
 export default StoryBank;

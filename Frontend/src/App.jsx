@@ -1,14 +1,17 @@
-import React from 'react'
-import { RouterProvider } from 'react-router'
-import { router } from './app.routes.jsx'
-import {AuthProvider} from './features/auth/aut.context.jsx'
-import{InterviewProvider} from './features/interview/interview.context.jsx'
-const App = () => {
-  return (<AuthProvider>
-    <InterviewProvider>
-   <RouterProvider router={router} />
-    </InterviewProvider>
-  </AuthProvider>)
-}
+import { RouterProvider } from "react-router";
+import { router } from "./app.routes.jsx";
+import { AuthProvider } from "./features/auth/aut.context.jsx";
+import { InterviewProvider } from "./features/interview/interview.context.jsx";
+import FeedbackProvider from "./ui/FeedbackProvider";
 
-export default App
+const App = () => (
+  <FeedbackProvider>
+    <AuthProvider>
+      <InterviewProvider>
+        <RouterProvider router={router} />
+      </InterviewProvider>
+    </AuthProvider>
+  </FeedbackProvider>
+);
+
+export default App;

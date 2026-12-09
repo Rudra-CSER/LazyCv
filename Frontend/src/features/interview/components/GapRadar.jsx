@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { Radar, TrendingUp } from "lucide-react";
 import { getInsights } from "../services/interview.api";
 import { errorMessage } from "../../../services/api";
-import Spinner from "../../../components/Spinner";
+import { SkeletonList } from "../../../ui/Skeleton";
 
 /** Feature 5: the skills that keep costing points across every report. */
 const GapRadar = ({ reportCount }) => {
@@ -19,7 +19,7 @@ const GapRadar = ({ reportCount }) => {
   }, [reportCount]);
 
   if (error) return <section className="card"><h2>Gap radar</h2><p className="muted small">{error}</p></section>;
-  if (!data) return <section className="card"><h2>Gap radar</h2><Spinner label="Looking across your reports" /></section>;
+  if (!data) return <section className="card"><h2>Gap radar</h2><SkeletonList rows={2} label="Looking across your reports" /></section>;
 
   if (data.reportCount < 2 || !data.skills.length) {
     return (
@@ -50,8 +50,8 @@ const GapRadar = ({ reportCount }) => {
       )}
 
       <ul className="radar__list">
-        {data.skills.slice(0, 8).map((s) => (
-          <li key={s.key}>
+        {data.skills.slice(0, 8).map((s, i) => (
+          <li key={s.key} className="enter" style={{ "--i": i }}>
             <div className="spread">
               <span className="radar__skill">{s.skill}</span>
               <span className="tiny">{s.count} {s.count === 1 ? "job" : "jobs"} · +{s.totalGain}</span>
@@ -59,7 +59,7 @@ const GapRadar = ({ reportCount }) => {
             <div className="bar"><span style={{ width: `${Math.max(4, (s.totalGain / max) * 100)}%` }} /></div>
             <div className="radar__reports tiny">
               {s.reports.slice(0, 3).map((r) => (
-                <Link key={r.id} to={`/interview/${r.id}`}>{r.title}</Link>
+                <Link key={r.id} to={`/interview/${r.id}`} viewTransition>{r.title}</Link>
               ))}
             </div>
           </li>

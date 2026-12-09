@@ -3,8 +3,12 @@ import axios from "axios";
 export const TOKEN_KEY = "lazycv_token";
 
 /** One axios instance for the whole app. */
+// VITE_API_URL may be a full URL or a bare host name (Render's blueprint passes the host).
+const rawApi = import.meta.env.VITE_API_URL || "https://lazycv.onrender.com";
+export const API_URL = /^https?:\/\//.test(rawApi) ? rawApi : `https://${rawApi}`;
+
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? "https://lazycv.onrender.com",
+  baseURL: API_URL,
   withCredentials: true,
 });
 
