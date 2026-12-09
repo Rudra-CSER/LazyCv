@@ -16,7 +16,7 @@ jobs:
     env:
       MONGO_URI:  ${{ secrets.TEST_MONGO_URI }}
       JWT_SECRET: ${{ secrets.TEST_JWT_SECRET }}
-      OPENAI_KEY: ${{ secrets.TEST_OPENAI_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.TEST_ANTHROPIC_API_KEY }}
       PORT:       3001
 
     steps:
@@ -136,7 +136,7 @@ jobs:
     env:
       MONGO_URI:  ${{ secrets.TEST_MONGO_URI }}
       JWT_SECRET: ${{ secrets.TEST_JWT_SECRET }}
-      OPENAI_KEY: ${{ secrets.TEST_OPENAI_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.TEST_ANTHROPIC_API_KEY }}
       PORT:       3001
 
     steps:

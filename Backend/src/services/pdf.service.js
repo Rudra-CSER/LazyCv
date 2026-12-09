@@ -620,4 +620,96 @@ async function generatePdfFromCv(cv) {
   return htmlToPdf(buildHtml(cv));
 }
 
-module.exports = { generatePdf, generatePdfFromCv };
+// ─────────────────────────────────────────────────────────────────────────────
+// FEATURE 6 — RECRUITER SKIM SIMULATOR
+// Renders page one exactly as the PDF would look, finds where each job keyword
+// and each achievement (a line with a number) sits, and returns a screenshot
+// plus their positions. Recruiters look at the top third of page one first.
+// ─────────────────────────────────────────────────────────────────────────────
+const A4_W = 794;
+const A4_H = 1122;
+
+/**
+ * @param {object}   cv        cv object for buildHtml()
+ * @param {string[]} keywords  job keywords, most important first
+ * @returns {Promise<{image:string,width:number,height:number,keywords:Array,achievements:Array,sections:Array}>}
+ */
+async function renderSkim(cv, keywords) {
+  const launchOptions = await getPuppeteerLaunchOptions();
+  const browser = await puppeteer.launch(launchOptions);
+  try {
+    const page = await browser.newPage();
+    await page.setViewport({ width: A4_W, height: A4_H, deviceScaleFactor: 1 });
+    await page.setContent(buildHtml(cv), { waitUntil: "networkidle0" });
+
+    const layout = await page.evaluate((A4H, kws) => {
+      // Same single-page scaling as the PDF
+      const h = document.body.scrollHeight;
+      if (h > A4H) {
+        const scale = A4H / h;
+        document.body.style.transform = `scale(${scale})`;
+        document.body.style.transformOrigin = "top left";
+        document.body.style.width = `${Math.ceil(100 / scale)}%`;
+      }
+
+      const rectOf = (r) => ({ x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) });
+
+      // Text nodes with their text, for keyword search
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) {
+        const n = walker.currentNode;
+        if (n.textContent.trim()) nodes.push(n);
+      }
+
+      const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const keywordHits = kws.map((kw) => {
+        const re = new RegExp(`(^|[^a-z0-9])(${escapeRe(kw.toLowerCase())})(?=$|[^a-z0-9])`, "g");
+        const boxes = [];
+        for (const n of nodes) {
+          const text = n.textContent.toLowerCase();
+          let m;
+          re.lastIndex = 0;
+          while ((m = re.exec(text)) && boxes.length < 6) {
+            const start = m.index + m[1].length;
+            const range = document.createRange();
+            range.setStart(n, start);
+            range.setEnd(n, start + m[2].length);
+            const r = range.getBoundingClientRect();
+            if (r.width > 0) boxes.push(rectOf(r));
+          }
+        }
+        return { keyword: kw, boxes };
+      });
+
+      // Achievements: bullet lines that contain a number
+      const achievements = [];
+      document.querySelectorAll("li, .proj-body, .extra-body, .summary-text, p").forEach((el) => {
+        const t = el.textContent.trim();
+        if (/\d/.test(t) && t.length > 25 && !el.closest(".hdr") && !el.querySelector("li, p")) {
+          achievements.push({ text: t.slice(0, 140), box: rectOf(el.getBoundingClientRect()) });
+        }
+      });
+
+      const sections = Array.from(document.querySelectorAll(".sec-head")).map((el) => ({
+        title: el.textContent.trim(),
+        y: Math.round(el.getBoundingClientRect().top),
+      }));
+
+      return { keywordHits, achievements: achievements.slice(0, 30), sections };
+    }, A4_H, keywords);
+
+    const image = await page.screenshot({
+      type: "jpeg",
+      quality: 72,
+      clip: { x: 0, y: 0, width: A4_W, height: A4_H },
+      encoding: "base64",
+    });
+
+    return { image: `data:image/jpeg;base64,${image}`, width: A4_W, height: A4_H, ...layout };
+  } finally {
+    await browser.close();
+  }
+}
+
+module.exports = { generatePdf, generatePdfFromCv, renderSkim, buildHtml, A4_W, A4_H };
