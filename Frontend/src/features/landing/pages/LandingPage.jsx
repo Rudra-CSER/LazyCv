@@ -53,13 +53,16 @@ const LandingPage = () => {
       <section className="features">
         <h2>Seven tools, one report</h2>
         <div className="features__grid">
-          {FEATURES.map(({ icon: Icon, title, text }) => (
-            <article key={title} className="feature">
-              <Icon aria-hidden="true" />
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </article>
-          ))}
+          {FEATURES.map((feature) => {
+            const Icon = feature.icon;
+            return (
+              <article key={feature.title} className="feature">
+                <Icon aria-hidden="true" />
+                <h3>{feature.title}</h3>
+                <p>{feature.text}</p>
+              </article>
+            );
+          })}
         </div>
       </section>
 
