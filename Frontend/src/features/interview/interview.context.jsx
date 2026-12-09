@@ -1,15 +1,16 @@
-import {createContext , useState } from "react" ;
+import { createContext, useState } from "react";
 
 // eslint-disable-next-line react-refresh/only-export-components
-export const InterviewContext = createContext()
+export const InterviewContext = createContext(null);
 
-export const InterviewProvider = ({children}) => {
-    const [report , setReport] = useState(null)
-    const [loading , setLoading] = useState(false)
-   const [reports , setReports] = useState([])
-    return(
-        <InterviewContext.Provider value={{report , loading , setReport , setLoading , reports , setReports}}>
-            {children}
-        </InterviewContext.Provider>
-    )
-}
+/** Holds the report list and the open report so pages don't refetch on every visit. */
+export const InterviewProvider = ({ children }) => {
+  const [report, setReport] = useState(null);
+  const [reports, setReports] = useState([]);
+  const [loading, setLoading] = useState(false);
+  return (
+    <InterviewContext.Provider value={{ report, setReport, reports, setReports, loading, setLoading }}>
+      {children}
+    </InterviewContext.Provider>
+  );
+};

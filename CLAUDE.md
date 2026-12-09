@@ -32,7 +32,7 @@ npm run build # Production build
 npm run lint  # ESLint
 ```
 
-Both servers must run simultaneously. The frontend reads the API base URL from `VITE_API_URL` (default `http://localhost:3000`).
+Both servers must run simultaneously. The frontend reads the API base URL from `VITE_API_URL` (default `https://lazycv.onrender.com`; set `VITE_API_URL=http://localhost:3000` for local work).
 
 ## Environment Variables
 
@@ -70,11 +70,12 @@ Auth uses JWT in an HTTP-only cookie (or `Authorization: Bearer`). Logout blackl
 ### Frontend (`Frontend/src/`)
 
 - **`styles/`** — design tokens and shared components (`_tokens.scss`, `_base.scss`); `Style.scss` imports them
-- **`components/`** — app shell (`AppShell`), `Button`, `ScoreRing`, `Empty`, `Spinner`
+- **`components/`** — `AppShell` (top bar), `ScoreRing`, `Empty`, `Spinner`; buttons, fields, cards and pills are CSS classes in `styles/_base.scss`
 - **`features/auth/`** — login, register (with email OTP), `Protected`
-- **`features/interview/`** — dashboard (new-report form + gap radar), report page with tabs (Match, Questions, Plan, Resume, Defend, Proof, Skim)
+- **`features/landing/`** — public landing page
+- **`features/interview/`** — dashboard (new-report form, gap radar, report list) and the report page with tabs in `components/tabs/` (Match, Questions, Prep plan, Tailored resume, Defend your CV, Proof projects, Recruiter skim)
 - **`features/stories/`** — story bank page
-- **`services/api.js`** — one axios instance; feature APIs in `features/*/services/*.api.js`
+- **`services/api.js`** — one axios instance (cookie + Bearer token) and `errorMessage()`; feature APIs in `features/*/services/*.api.js`
 - Icons: `lucide-react`
 
 ### Key conventions

@@ -1,79 +1,46 @@
 import { useState } from "react";
-import "../auth.from.scss";
-import { Link, useNavigate, Navigate } from "react-router";
+import { useNavigate, Link } from "react-router";
+import { AlertCircle } from "lucide-react";
 import { useAuth } from "../hooks/use.auth.js";
-import AnimatedBackground from "../../interview/components/AnimatedBackground";
+import AuthLayout from "../components/AuthLayout";
 
 const Login = () => {
-  const { Loading, user, handelLogin } = useAuth();
   const navigate = useNavigate();
-  const [email, setemail] = useState("");
-  const [password, setpassword] = useState("");
-  const [loginError, setLoginError] = useState(false);
+  const { handelLogin } = useAuth();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  const handelSubmit = async (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
-    setLoginError(false);
-    const success = await handelLogin({ email, password });
-    if (success) navigate("/app");
-    else setLoginError(true);
+    setError("");
+    setBusy(true);
+    const result = await handelLogin({ email: email.trim(), password });
+    setBusy(false);
+    if (result.ok) navigate("/app");
+    else setError(result.message);
   };
 
-  if (Loading) {
-    return (
-      <main className="auth-page">
-        <AnimatedBackground variant="auth" />
-        <div className="auth-spinner" />
-      </main>
-    );
-  }
-
-  if (user) return <Navigate to="/app" replace />;
   return (
-    <main className="auth-page">
-      <AnimatedBackground variant="auth" />
-      <div className="from-container">
-        <h1>Login</h1>
-        <form onSubmit={handelSubmit}>
-          <div className="input-group">
-            <label htmlFor="email">Email</label>
-            <input
-              type="email"
-              id="email"
-              placeholder="email"
-              onChange={(e) => {
-                setemail(e.target.value);
-              }}
-            />
-          </div>
-          <div className="input-group">
-            <label htmlFor="password">Password</label>
-            <input
-              type="password"
-              id="password"
-              placeholder="password"
-              onChange={(e) => {
-                setpassword(e.target.value);
-              }}
-            />
-          </div>
-          {loginError && (
-            <div className="auth-error">
-              <i className="ri-error-warning-line" />
-              <span>
-                Wrong email or password. Please double-check your credentials
-                or <Link to="/register">create a new account</Link>.
-              </span>
-            </div>
-          )}
-          <button className="button primary-button">Login</button>
-        </form>
-        <p>
-          New User? <Link to={"/register"}>Register</Link>
-        </p>
-      </div>
-    </main>
+    <AuthLayout
+      title="Welcome back"
+      subtitle="Log in to see your reports."
+      footer={<>New here? <Link to="/register">Create an account</Link></>}
+    >
+      <form className="stack" onSubmit={onSubmit}>
+        <label className="field">
+          <span>Email</span>
+          <input className="input" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        </label>
+        <label className="field">
+          <span>Password</span>
+          <input className="input" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+        </label>
+        {error && <div className="notice notice--bad"><AlertCircle />{error}</div>}
+        <button className="btn btn--primary btn--lg" disabled={busy}>{busy ? "Logging in…" : "Log in"}</button>
+      </form>
+    </AuthLayout>
   );
 };
-
 export default Login;
