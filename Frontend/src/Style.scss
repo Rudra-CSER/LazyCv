@@ -2,6 +2,7 @@
 @use "./styles/theme";
 @use "./styles/base";
 @use "./styles/ui";
+@use "./styles/landing";
 
 /* ================= Brand ================= */
 .brand {
@@ -51,75 +52,15 @@
 .page { max-width: 1120px; margin: 0 auto; &--wide { max-width: 1240px; } }
 .page-head { margin-bottom: $s5; h1 { margin-bottom: $s1; font-size: clamp(1.7rem, 3vw, 2.2rem); } }
 
-/* ================= Landing ================= */
-.landing {
-  overflow-x: clip;
-  &__bar { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; max-width: 1240px; margin: 0 auto; padding: $s3 $s5;
-    background: color-mix(in srgb, var(--paper) 80%, transparent); backdrop-filter: blur(12px); }
-  &__foot { text-align: center; padding: $s6 $s5; border-top: 1px solid $line; }
-}
-.hero {
-  max-width: 1240px; margin: 0 auto; padding: $s7 $s5 $s8;
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: $s7; align-items: center;
-  @media (max-width: 960px) { grid-template-columns: 1fr; gap: $s6; padding-top: $s5; }
-  &__copy > * { animation: rise 700ms $ease-out both; }
-  &__copy > :nth-child(2) { animation-delay: 60ms; } &__copy > :nth-child(3) { animation-delay: 120ms; } &__copy > :nth-child(4) { animation-delay: 180ms; } &__copy > :nth-child(5) { animation-delay: 240ms; }
-  h1 { font-size: clamp(2.3rem, 5vw, 3.6rem); line-height: 1.03; letter-spacing: -0.035em; margin-bottom: $s4; text-wrap: balance; }
-  &__lead { font-size: 1.12rem; color: $ink-2; max-width: 52ch; margin-bottom: $s5; }
-  &__steps { list-style: none; display: flex; flex-wrap: wrap; gap: $s3 $s5; margin-top: $s6; color: $ink-2; font-size: 0.92rem;
-    strong { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: $accent-soft; color: $accent; font-size: 0.78rem; margin-right: 6px; } }
-}
-
-/* The animated product picture in the hero */
-.demo {
-  position: relative; animation: pop 900ms 150ms $ease-out both;
-  &__glow { position: absolute; inset: -12% -8%; background: radial-gradient(closest-side, alpha(accent, 0.18), transparent 70%); filter: blur(10px); z-index: 0; }
-  &__card { position: relative; z-index: 1; background: $card; border: 1px solid $line; border-radius: 20px; box-shadow: $shadow-lg; padding: $s5; display: grid; gap: $s4; }
-  &__top { display: flex; align-items: center; gap: $s4; }
-  &__title { flex: 1; strong { display: block; font-family: $font-display; font-size: 1.1rem; } span { font-size: 0.8rem; color: $ink-3; } }
-  &__lines { list-style: none; display: grid; gap: $s2; }
-  &__line { display: flex; align-items: center; gap: $s3; padding: 10px 12px; border-radius: 10px; border: 1px solid $line; background: $paper; font-size: 0.88rem;
-    opacity: 0; animation: slide-in 500ms $ease-out forwards; animation-delay: calc(600ms + var(--i) * 380ms);
-    > span { flex: 1; }
-    i { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 0.7rem; font-weight: 700;
-      transform: scale(0); animation: pop-in 380ms $ease-out forwards; animation-delay: calc(900ms + var(--i) * 380ms); }
-    &--ok i { background: $ok-soft; color: $ok; }
-    &--warn { border-color: alpha(warn, 0.4); i { background: $warn-soft; color: $warn; } } }
-  &__float { position: absolute; z-index: 2; display: flex; align-items: center; gap: $s2; padding: 10px 14px; border-radius: 12px; background: $card; border: 1px solid $line; box-shadow: $shadow-lg; font-size: 0.84rem; font-weight: 560;
-    animation: float 6s ease-in-out infinite, fade 600ms $ease-out both;
-    svg { width: 16px; height: 16px; color: $accent; }
-    &--a { right: -18px; top: 18%; animation-delay: 0s, 2.4s; }
-    &--b { left: -22px; bottom: 12%; animation-delay: 1.5s, 2.8s; }
-    @media (max-width: 960px) { &--a { right: 8px; } &--b { left: 8px; } } }
-}
-@keyframes pop-in { to { transform: scale(1); } }
-@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-
-.features {
-  max-width: 1240px; margin: 0 auto; padding: $s7 $s5;
-  &__head { max-width: 640px; margin-bottom: $s6; h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); margin-bottom: $s2; } }
-  &__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: $s4; }
-}
-.feature {
-  position: relative; overflow: hidden; background: $card; border: 1px solid $line; border-radius: $r-lg; padding: $s5;
-  transition: transform $med $ease-out, box-shadow $med $ease-out, border-color $med;
-  &::after { content: ""; position: absolute; inset: 0; background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 0%), alpha(accent, 0.08), transparent 45%); opacity: 0; transition: opacity $med; pointer-events: none; }
-  &:hover { transform: translateY(-3px); box-shadow: $shadow-lg; border-color: $line-2; &::after { opacity: 1; } }
-  > svg { width: 38px; height: 38px; padding: 9px; border-radius: 11px; background: $accent-soft; color: $accent; margin-bottom: $s4; }
-  h3 { margin-bottom: $s2; }
-  p { color: $ink-2; font-size: 0.93rem; }
-}
-.closing { text-align: center; padding: $s8 $s5; margin: $s6 $s5 0; border-radius: 28px; max-width: 1200px; margin-inline: auto;
-  background: linear-gradient(160deg, #12392f, #1f6b56); color: #e6f2ed;
-  h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); margin-bottom: $s5; color: #fff; text-wrap: balance; }
-  .btn--primary { background: #fff; border-color: #fff; color: #12392f; box-shadow: none; &:hover { background: #eaf5f0; border-color: #eaf5f0; } } }
+/* Landing styles live in styles/_landing.scss */
 
 /* ================= Auth ================= */
 .auth {
   display: grid; grid-template-columns: minmax(280px, 440px) 1fr; min-height: 100vh;
-  &__side { position: relative; overflow: hidden; background: linear-gradient(165deg, #0f2f27, #1f6b56); color: #d8ebe3; padding: $s6; display: flex; flex-direction: column; justify-content: space-between;
-    &::before { content: ""; position: absolute; width: 420px; height: 420px; right: -140px; bottom: -120px; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 255 255 / 0.12), transparent); animation: float 9s ease-in-out infinite; } }
-  &__pitch { position: relative; font-family: $font-display; font-size: 1.7rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; color: #fff; max-width: 18ch; animation: rise 800ms 100ms $ease-out both; }
+  &__side { position: relative; isolation: isolate; overflow: hidden; background: #10342b; color: #d8ebe3; padding: $s6; display: flex; flex-direction: column; justify-content: space-between;
+    .photo { position: absolute; inset: 0; z-index: -2; border-radius: 0; }
+    &::after { content: ""; position: absolute; inset: 0; z-index: -1; background: rgb(10 34 28 / 0.78); } }
+  &__pitch { position: relative; font-family: $font-serif; font-size: 2rem; font-weight: 400; letter-spacing: -0.01em; line-height: 1.15; color: #fff; max-width: 18ch; animation: rise 800ms 100ms $ease-out both; }
   &__main { display: grid; place-items: center; padding: $s6 $s4; }
   &__card { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: $s4; animation: rise 600ms $ease-out both;
     h1 { font-size: 1.9rem; } }
