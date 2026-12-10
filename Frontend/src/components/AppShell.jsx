@@ -1,6 +1,7 @@
 import { NavLink, Link, Outlet, useMatch, useNavigate } from "react-router";
 import { LayoutDashboard, BookOpen, LogOut } from "lucide-react";
 import { useAuth } from "../features/auth/hooks/use.auth";
+import BrandMark from "../ui/BrandMark";
 import ThemeToggle from "../ui/ThemeToggle";
 import { useScrolled } from "../ui/hooks";
 
@@ -20,7 +21,7 @@ const AppShell = () => {
     <div className="shell">
       <header className={`shell__bar${scrolled ? " is-scrolled" : ""}`}>
         <Link to="/app" className="brand" viewTransition>
-          <span className="brand__mark">L</span>LazyCv
+          <BrandMark />LazyCv
         </Link>
         <nav className="shell__nav" aria-label="Main">
           <NavLink to="/app" end viewTransition>

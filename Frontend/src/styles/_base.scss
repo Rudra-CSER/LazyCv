@@ -16,12 +16,13 @@ body {
 }
 #root { min-height: 100vh; }
 img { max-width: 100%; display: block; }
-a { color: $accent; text-decoration: none; &:hover { text-decoration: underline; } }
+a { color: $ink; text-decoration: underline; text-decoration-color: alpha(ink, 0.3); text-underline-offset: 3px; &:hover { text-decoration-color: currentColor; } }
 button, input, textarea, select { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid $accent; outline-offset: 2px; border-radius: 6px; }
-::selection { background: alpha(accent, 0.25); }
+::selection { background: $mark; color: $on-mark; }
 
-h1, h2, h3, h4 { font-family: $font-display; font-weight: 650; letter-spacing: -0.02em; line-height: 1.15; }
+h1, h2, h3, h4 { font-family: $font-display; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; }
+h3, h4 { font-weight: 650; letter-spacing: -0.015em; }
 h1 { font-size: 2rem; }
 h2 { font-size: 1.35rem; }
 h3 { font-size: 1.08rem; letter-spacing: -0.01em; }
@@ -31,33 +32,40 @@ h3 { font-size: 1.08rem; letter-spacing: -0.01em; }
 .num { font-variant-numeric: tabular-nums; }
 
 /* ---------- Buttons ---------- */
+// Buttons sit on a hard ink edge, so they read as something you press. They drop onto it when pressed.
 .btn {
-  position: relative;
+  --lift: 2px;
+  position: relative; text-decoration: none;
   display: inline-flex; align-items: center; justify-content: center; gap: $s2;
-  height: 38px; padding: 0 $s4;
-  border-radius: $r-sm; border: 1px solid $line-2; background: $card;
-  font-weight: 560; font-size: 0.9rem; cursor: pointer; white-space: nowrap; user-select: none;
-  transition: background $fast $ease-out, border-color $fast $ease-out, box-shadow $fast $ease-out, transform $fast $ease-out, color $fast;
-  &:hover:not(:disabled) { background: $paper-2; text-decoration: none; }
-  &:active:not(:disabled) { transform: scale(0.97); }
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
-  svg { width: 16px; height: 16px; flex: none; }
-  &--primary { background: $accent; border-color: $accent; color: $on-accent;
-    box-shadow: 0 1px 0 rgb(255 255 255 / 0.14) inset, 0 1px 2px rgb(0 0 0 / 0.12);
-    &:hover:not(:disabled) { background: $accent-2; border-color: $accent-2; } }
-  &--outline { background: transparent; border-color: $line-2; color: $ink;
-    &:hover:not(:disabled) { background: $card; border-color: $ink-3; } }
-  &--light { background: #fff; border-color: #fff; color: #10342b;
-    &:hover:not(:disabled) { background: #e9f3ee; border-color: #e9f3ee; } }
+  height: 40px; padding: 0 $s4;
+  border-radius: 10px; border: 1.5px solid var(--btn-border); background: $card; color: $ink;
+  box-shadow: 0 var(--lift) 0 var(--edge);
+  font-family: $font-display; font-weight: 600; font-size: 0.92rem; letter-spacing: -0.005em;
+  cursor: pointer; white-space: nowrap; user-select: none;
+  transition: background $fast $ease-out, box-shadow $fast $ease-out, transform $fast $ease-out, color $fast;
+  &:hover:not(:disabled) { text-decoration: none; transform: translateY(-1px); box-shadow: 0 calc(var(--lift) + 1px) 0 var(--edge); }
+  &:active:not(:disabled) { transform: translateY(var(--lift)); box-shadow: 0 0 0 var(--edge); }
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+  svg { width: 16px; height: 16px; flex: none; stroke-width: 2.25; }
+  // Highlighter yellow: the one action that matters on a screen
+  &--primary { background: $mark; color: $on-mark; --btn-border: #15172b;
+    &:hover:not(:disabled) { background: color-mix(in srgb, var(--mark) 88%, white); } }
+  // Solid ink, for a strong action on a light card
+  &--ink { background: #15172b; color: #fff; --btn-border: #15172b; --edge: #000;
+    &:hover:not(:disabled) { background: #23263f; } }
+  &--outline { background: $card;
+    &:hover:not(:disabled) { background: $card; } }
+  &--light { background: #fff; color: #15172b; --btn-border: #15172b; --edge: #000; }
   // The arrow nudges forward on hover, a small sign that the button takes you somewhere
   &--go svg { transition: transform $med $ease-out; }
   &--go:hover:not(:disabled) svg { transform: translateX(3px); }
-  &--ghost { background: transparent; border-color: transparent;
-    &:hover:not(:disabled) { background: $paper-2; } }
+  &--ghost { background: transparent; border-color: transparent; box-shadow: none; font-family: $font-body; font-weight: 560;
+    &:hover:not(:disabled) { background: $paper-2; box-shadow: none; transform: none; }
+    &:active:not(:disabled) { transform: scale(0.97); } }
   &--danger { color: $bad; }
-  &--danger-solid { background: $bad; border-color: $bad; color: #fff; &:hover:not(:disabled) { background: $bad; filter: brightness(1.08); } }
-  &--sm { height: 30px; padding: 0 $s3; font-size: 0.82rem; }
-  &--lg { height: 48px; padding: 0 $s5; font-size: 1rem; border-radius: $r; }
+  &--danger-solid { background: $bad; color: #fff; --btn-border: var(--bad); &:hover:not(:disabled) { background: $bad; filter: brightness(1.08); } }
+  &--sm { height: 32px; padding: 0 $s3; font-size: 0.84rem; border-radius: 8px; }
+  &--lg { --lift: 3px; height: 52px; padding: 0 $s5; font-size: 1.02rem; border-radius: 12px; border-width: 2px; }
   &--icon { width: 34px; padding: 0; }
 }
 
@@ -67,17 +75,17 @@ h3 { font-size: 1.08rem; letter-spacing: -0.01em; }
   .hint { font-weight: 400; color: $ink-3; font-size: 0.8rem; }
 }
 .input, .textarea {
-  width: 100%; border: 1px solid $line-2; border-radius: $r-sm; background: $card;
+  width: 100%; border: 1.5px solid $line-2; border-radius: 10px; background: $card;
   padding: 10px 12px; font-size: 16px;
   transition: border-color $fast $ease-out, box-shadow $fast $ease-out;
   &::placeholder { color: $ink-3; }
   &:hover { border-color: $ink-3; }
-  &:focus { outline: none; border-color: $accent; box-shadow: 0 0 0 4px alpha(accent, 0.16); }
+  &:focus { outline: none; border-color: $ink; box-shadow: 0 0 0 4px alpha(mark, 0.45); }
 }
 .textarea { resize: vertical; min-height: 120px; line-height: 1.5; }
 
 /* ---------- Surfaces ---------- */
-.card { background: $card; border: 1px solid $line; border-radius: $r-lg; padding: $s5; box-shadow: $shadow; }
+.card { background: $card; border: 1px solid $line-2; border-radius: $r-lg; padding: $s5; box-shadow: 0 1px 0 $line-2; }
 .card--flat { box-shadow: none; }
 .card--hover { transition: transform $med $ease-out, box-shadow $med $ease-out, border-color $med;
   &:hover { transform: translateY(-2px); box-shadow: $shadow-lg; border-color: $line-2; } }
@@ -119,16 +127,10 @@ h3 { font-size: 1.08rem; letter-spacing: -0.01em; }
 
 /* ---------- Empty state ---------- */
 .empty { text-align: center; padding: $s7 $s5; color: $ink-2; animation: rise $slow $ease-out both;
-  &__icon { display: grid; place-items: center; width: 52px; height: 52px; margin: 0 auto $s3; border-radius: 16px; background: $accent-soft; color: $accent; animation: pop $slow $ease-out both;
+  &__icon { display: grid; place-items: center; width: 52px; height: 52px; margin: 0 auto $s3; border-radius: 16px; background: $mark; color: $on-mark; animation: pop $slow $ease-out both;
     svg { width: 26px; height: 26px; } }
   h3 { color: $ink; margin-bottom: $s2; }
   p { max-width: 44ch; margin: 0 auto $s4; }
 }
-
-/* ---------- Photos ---------- */
-// A blurred placeholder sits underneath; the photo fades in over it once loaded.
-.photo { position: relative; overflow: hidden; background-color: $paper-2; background-size: cover; background-position: center;
-  img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 600ms $ease-out; }
-  &.is-loaded img { opacity: 1; } }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -23,9 +23,9 @@
 ::view-transition-group(shell-bar) { animation: none; }
 
 /* ---------- Top progress bar while a page loads ---------- */
-.top-progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 100; pointer-events: none;
-  span { display: block; height: 100%; width: 100%; background: $accent; transform-origin: left;
-    animation: progress 1.6s $ease-out forwards; box-shadow: 0 0 10px alpha(accent, 0.6); } }
+.top-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 100; pointer-events: none;
+  span { display: block; height: 100%; width: 100%; background: $mark; transform-origin: left;
+    animation: progress 1.6s $ease-out forwards; } }
 @keyframes progress { 0% { transform: scaleX(0); } 60% { transform: scaleX(0.7); } 100% { transform: scaleX(0.92); } }
 
 /* ---------- Skeletons ---------- */
@@ -37,18 +37,22 @@
 .skel-lines { display: grid; gap: 4px; }
 
 /* ---------- Tabs with a sliding indicator ---------- */
+// The indicator is a highlighter stroke under the active tab's name, the same mark used on matched words.
 .tabs {
   position: relative; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
-  &__tab { position: relative; z-index: 1; flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 0; background: none; cursor: pointer; color: $ink-2; font-weight: 560; font-size: 0.9rem; border-radius: 9px;
+  &__tab { position: relative; text-decoration: none; z-index: 1; flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 10px 14px; border: 0; background: none; cursor: pointer; color: $ink-2; font-family: $font-display; font-weight: 600; font-size: 0.93rem; border-radius: 9px;
     transition: color $fast $ease-out;
-    svg { width: 15px; height: 15px; opacity: 0.8; }
+    svg { width: 16px; height: 16px; opacity: 0.75; }
     &:hover { color: $ink; }
-    &.is-active { color: $ink; svg { color: $accent; opacity: 1; } } }
-  &__ink { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 0; border-radius: 9px; background: $card; box-shadow: $shadow, 0 0 0 1px $line;
-    transition: transform 380ms $ease-out, width 380ms $ease-out; pointer-events: none; }
+    &.is-active { color: $ink; svg { opacity: 1; } } }
+  &__ink { position: absolute; z-index: 0; top: 0; bottom: 0; left: 0; pointer-events: none;
+    transition: transform 380ms $ease-out, width 380ms $ease-out;
+    &::before { content: ""; position: absolute; left: 8px; right: 8px; bottom: 9px; height: 11px; border-radius: 2px 6px 3px 5px;
+      background: $mark; transform: skewX(-12deg) rotate(-1deg); } }
 }
-.tabs-wrap { padding: 4px; background: $paper-2; border-radius: 12px; }
+.tabs-wrap { padding: 0 4px; border-bottom: 1.5px solid $line-2; }
+:root[data-theme="dark"] .tabs__ink::before { bottom: 3px; height: 6px; }
 
 /* ---------- Toasts ---------- */
 .toasts { position: fixed; z-index: 90; right: $s4; bottom: $s4; display: grid; gap: $s2; width: min(380px, calc(100vw - 32px)); }

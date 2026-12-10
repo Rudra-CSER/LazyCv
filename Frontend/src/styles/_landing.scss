@@ -1,224 +1,302 @@
+// Landing page. The world is a desk the night before an interview: the job post, a resume marked up
+// in red pen, a sticky note, a mug. Ink blue-black carries the page, highlighter yellow marks what
+// matches and the one main action, and red pen is only ever the interviewer's handwriting.
 @use "tokens" as *;
 
-// Landing page. The world is a desk the night before an interview: a printed resume,
-// a highlighter, index cards. The chrome stays quiet; the colour lives in the photos
-// and in the small product previews. The highlighter mark is the one signature detail.
+$desk: #15172b;
+$desk-text: #c5c7d6;
+$sheet: #ffffff;
+$sheet-ink: #15172b;
+$hl: rgb(255 212 59 / 0.9);
+$pen-ink: #d93b2b;
 
-$hl: rgb(242 193 78 / 0.7);
-$paper-object: #fffdf7;
-$paper-ink: #1d211f;
+@keyframes hl-draw { from { transform: scaleX(0) skewX(-8deg); } to { transform: scaleX(1) skewX(-8deg); } }
+@keyframes drop-in { from { opacity: 0; transform: translateY(18px) rotate(var(--r, 0deg)); } to { opacity: 1; transform: rotate(var(--r, 0deg)); } }
+@keyframes wave { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
 
-.landing {
-  overflow-x: clip;
-  h1, h2 { font-family: $font-serif; font-weight: 400; letter-spacing: -0.01em; text-wrap: balance; }
+.landing { overflow-x: clip; }
 
-  &__bar { position: sticky; top: 0; z-index: 20; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: $s4;
-    max-width: 1240px; margin: 0 auto; padding: $s3 $s5;
-    background: color-mix(in srgb, var(--paper) 86%, transparent); backdrop-filter: blur(12px);
-    > .row { justify-self: end; gap: $s3; }
-    @media (max-width: 760px) { grid-template-columns: 1fr auto; padding: $s3 $s4; } }
-  &__links { display: flex; gap: $s5; font-size: 0.92rem;
-    a { color: $ink-2; &:hover { color: $ink; text-decoration: none; } }
-    @media (max-width: 760px) { display: none; } }
-  &__login { color: $ink-2; font-weight: 560; font-size: 0.9rem; padding: 0 $s1; &:hover { color: $ink; text-decoration: none; } }
+// The width every section lines up to
+%wrap { max-width: 1240px; margin-inline: auto; padding-inline: $s5;
+  @media (max-width: 640px) { padding-inline: $s4; } }
 
-  &__foot { max-width: 1240px; margin: 0 auto; padding: $s6 $s5; display: flex; flex-wrap: wrap; justify-content: space-between; gap: $s3;
-    font-size: 0.82rem; color: $ink-3;
-    a { color: $ink-2; text-decoration: underline; text-decoration-color: $line-2; text-underline-offset: 3px; &:hover { color: $ink; } } }
+/* ---------- The ink band: navigation and hero ---------- */
+.top { background: $desk; color: $desk-text; }
+:root[data-theme="dark"] .top { background: #0a0b16; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .top { background: #0a0b16; } }
+
+.landing__bar { @extend %wrap; display: flex; align-items: center; gap: $s5; height: 76px;
+  .row { gap: $s2; }
+  .theme-toggle { color: #fff; &:hover:not(:disabled) { background: rgb(255 255 255 / 0.1); } }
+  @media (max-width: 760px) { gap: $s3; }
 }
+.landing__links { display: flex; gap: $s1; margin-left: auto;
+  a { padding: 8px 12px; border-radius: 8px; color: $desk-text; font-size: 0.92rem; font-weight: 500; text-decoration: none;
+    transition: color $fast, background $fast;
+    &:hover { color: #fff; background: rgb(255 255 255 / 0.08); } }
+  @media (max-width: 760px) { display: none; }
+}
+.landing__login { color: #fff; font-weight: 560; font-size: 0.92rem; padding: 8px 10px; text-decoration: none;
+  &:hover { text-decoration: underline; text-decoration-color: $mark; } }
+@media (max-width: 760px) { .landing__bar .row { margin-left: auto; } }
 
-/* ---------- Hero ---------- */
-.hero {
-  max-width: 1240px; margin: 0 auto; padding: $s7 $s5 $s8;
-  display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: $s7; align-items: center;
-  @media (max-width: 960px) { grid-template-columns: 1fr; gap: $s6; padding: $s5 $s4 $s7; }
+.brand--light .brand__tile { fill: #2c3054; }
 
+.hero { @extend %wrap;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: $s7; align-items: center;
+  padding-top: $s6; padding-bottom: 104px;
+  @media (max-width: 980px) { grid-template-columns: 1fr; gap: $s6; padding-top: $s4; padding-bottom: $s7; }
   &__copy > * { animation: rise 700ms $ease-out both; }
   &__copy > :nth-child(2) { animation-delay: 60ms; }
   &__copy > :nth-child(3) { animation-delay: 120ms; }
   &__copy > :nth-child(4) { animation-delay: 180ms; }
-  &__kicker { color: $accent; font-weight: 560; font-size: 0.95rem; margin-bottom: $s4; }
-  h1 { font-size: clamp(2.6rem, 5.2vw, 4.2rem); line-height: 1.02; margin-bottom: $s5; }
-  &__lead { font-size: 1.12rem; line-height: 1.6; color: $ink-2; max-width: 50ch; margin-bottom: $s6; }
-  &__actions { display: flex; flex-wrap: wrap; gap: $s3; }
+  &__kicker { font-family: $font-hand; font-size: 1.55rem; line-height: 1.1; color: $mark; margin-bottom: $s4; transform: rotate(-1.5deg); transform-origin: left; }
+  h1 { color: #fff; font-size: clamp(2.7rem, 5.6vw, 4.75rem); font-weight: 760; letter-spacing: -0.04em; line-height: 0.98; margin-bottom: $s5; max-width: 12ch; }
+  &__lead { font-size: 1.12rem; line-height: 1.6; max-width: 46ch; margin-bottom: $s6; }
+  &__actions { display: flex; align-items: center; gap: $s5; flex-wrap: wrap; }
+  &__second { color: #fff; font-weight: 560; text-decoration-color: rgb(255 255 255 / 0.4);
+    &:hover { text-decoration-color: $mark; } }
 }
 
-// The photo with the resume page laid over its corner
-.scene {
-  position: relative; padding: 0 0 $s6 $s7;
-  animation: fade 900ms 120ms $ease-out both;
-  &__photo { aspect-ratio: 5 / 4; border-radius: 24px; }
-  &__score { position: absolute; top: $s5; right: $s5; display: flex; align-items: center; gap: $s3;
-    padding: $s3 $s4 $s3 $s3; border-radius: 16px; background: $card; border: 1px solid $line; box-shadow: $shadow-lg;
-    font-weight: 600; font-size: 0.92rem; line-height: 1.3;
-    small { display: block; font-weight: 400; font-size: 0.78rem; color: $ink-3; } }
-  .sheet { position: absolute; left: 0; bottom: 0; width: min(360px, 78%); transform: rotate(-1.5deg); }
+// A highlighter stroke drawn behind a few words of the headline
+.swipe { position: relative; z-index: 0; color: $desk; white-space: nowrap; padding: 0 0.08em;
+  &::before { content: ""; position: absolute; z-index: -1; inset: 0.1em -0.06em 0.02em; background: $mark; border-radius: 0.08em 0.2em 0.1em 0.16em;
+    transform-origin: left; animation: hl-draw 650ms 350ms $ease-out both; } }
 
-  @media (max-width: 960px) {
-    padding: 0;
-    .sheet { position: relative; width: auto; margin: -64px $s4 0; transform: none; }
-    &__score { top: $s3; right: $s3; }
-  }
+/* ---------- The desk scene ---------- */
+.desk { position: relative; width: 100%; max-width: 640px; aspect-ratio: 1 / 0.96; justify-self: end;
+  @media (max-width: 980px) { justify-self: center; }
+  > * { position: absolute; animation: drop-in 800ms $ease-out both; }
+  &__mug { --r: -10deg; width: 30%; top: -5%; left: -4%; z-index: 1; animation-delay: 80ms; }
+  &__pen { --r: -16deg; width: 60%; bottom: 1%; left: 16%; z-index: 6; animation-delay: 420ms; }
 }
 
-// A printed resume page. It stays paper-white in dark mode, like a real sheet on a desk.
-.sheet {
-  margin: 0; padding: $s5; border-radius: 6px; background: $paper-object; color: $paper-ink;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 18px 40px rgb(0 0 0 / 0.18);
-  font-size: 0.86rem; line-height: 1.55;
-  &__head { padding-bottom: $s3; margin-bottom: $s3; border-bottom: 1px solid rgb(29 33 31 / 0.12);
-    strong { display: block; font-family: $font-serif; font-weight: 400; font-size: 1.35rem; line-height: 1.2; }
-    span { color: rgb(29 33 31 / 0.6); font-size: 0.8rem; } }
-  &__label { font-weight: 600; font-size: 0.78rem; color: rgb(29 33 31 / 0.6); margin-bottom: $s1; }
-  &__lines { list-style: none; display: grid; gap: $s1; margin-bottom: $s3;
-    li { padding-left: 12px; position: relative;
-      &::before { content: ""; position: absolute; left: 0; top: 0.7em; width: 4px; height: 4px; border-radius: 50%; background: rgb(29 33 31 / 0.4); } } }
-  &__note, &__gap { display: flex; align-items: center; gap: $s2; font-size: 0.78rem; margin-top: $s2;
-    svg { width: 14px; height: 14px; flex: none; } }
-  &__note { color: #1f6b56; }
-  &__gap { color: #9a5d0a; }
+// The job post clipping, half under the resume
+.clip { --r: 5deg; top: 3%; right: 0; width: 44%; z-index: 2; padding: $s4 $s4 $s5; border-radius: 3px;
+  background: #fbf3dc; color: $sheet-ink; box-shadow: 0 2px 3px rgb(0 0 0 / 0.25), 0 18px 40px rgb(0 0 0 / 0.35); animation-delay: 160ms;
+  &__tag { display: inline-block; font-size: 0.68rem; font-weight: 650; padding: 2px 8px; border-radius: 999px; background: $sheet-ink; color: #fff; margin-bottom: $s2; }
+  strong { display: block; font-family: $font-display; font-size: 1rem; line-height: 1.2; margin-bottom: $s3; }
+  p { font-size: 0.72rem; font-weight: 650; color: rgb(21 23 43 / 0.55); margin-bottom: 4px; }
+  ul { list-style: none; display: grid; gap: 3px; font-size: 0.8rem;
+    li::before { content: "– "; color: rgb(21 23 43 / 0.45); } }
 }
 
-// The highlighter stroke, drawn in once from left to right
-.hl { position: relative; background: none; color: inherit; white-space: nowrap; isolation: isolate;
-  &::after { content: ""; position: absolute; z-index: -1; left: -2px; right: -2px; bottom: 0.08em; height: 0.62em; border-radius: 2px;
-    background: $hl; transform-origin: left; transform: scaleX(0) skewX(-6deg);
-    animation: hl-draw 600ms $ease-out forwards; animation-delay: calc(900ms + var(--d, 0) * 350ms); } }
-@keyframes hl-draw { to { transform: scaleX(1) skewX(-6deg); } }
-
-/* ---------- Three steps ---------- */
-.steps { list-style: none; max-width: 1240px; margin: 0 auto $s7; padding: 0 $s5;
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  li { display: flex; align-items: center; gap: $s3; padding: $s4 0; border-top: 1px solid $line; color: $ink-2; font-size: 0.95rem;
-    & + li { padding-left: $s5; border-left: 1px solid $line; } }
-  .num { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid $line-2; color: $ink; font-size: 0.82rem; font-weight: 600; }
-  @media (max-width: 760px) { grid-template-columns: 1fr; padding: 0 $s4;
-    li + li { padding-left: 0; border-left: 0; } }
+// The resume page. The right margin is left free for the interviewer's notes.
+.sheet { --r: -3deg; left: 3%; top: 17%; width: 70%; z-index: 3; padding: 26px 30% 26px 26px; border-radius: 3px;
+  background: $sheet; color: $sheet-ink; font-size: 0.84rem; line-height: 1.5;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.25), 0 30px 60px rgb(0 0 0 / 0.45); animation-delay: 240ms;
+  &__head { display: grid; margin-bottom: $s3;
+    strong { font-family: $font-display; font-size: 1.35rem; font-weight: 720; letter-spacing: -0.02em; line-height: 1.1; }
+    span { font-size: 0.76rem; color: rgb(21 23 43 / 0.55); } }
+  &__label { font-size: 0.7rem; font-weight: 700; color: rgb(21 23 43 / 0.5); margin: $s3 0 4px; padding-bottom: 3px; border-bottom: 1px solid rgb(21 23 43 / 0.12); }
+  &__lines { list-style: none; display: grid; gap: 6px;
+    li { position: relative; padding-left: 12px;
+      &::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 4px; height: 4px; border-radius: 50%; background: rgb(21 23 43 / 0.5); } } }
+  &__skills { font-size: 0.8rem; }
+  &--compact { position: relative; width: 100%; padding: 22px; transform: rotate(-2deg); animation: none;
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.25), 0 24px 50px rgb(0 0 0 / 0.4); }
+}
+// Highlighter on the words that match the job, drawn left to right
+.hl { position: relative; z-index: 0; background: none; color: inherit; padding: 0 1px;
+  &::after { content: ""; position: absolute; z-index: -1; inset: 0.12em -2px 0.04em; background: $hl; border-radius: 2px 4px 2px 3px;
+    transform-origin: left; animation: hl-draw 600ms $ease-out both; animation-delay: calc(700ms + var(--d, 0) * 180ms); } }
+// A red-pen ring around a claim the interviewer will ask about
+.circled { position: relative; white-space: nowrap;
+  &::after { content: ""; position: absolute; inset: -4px -7px -3px; border: 2px solid $pen-ink; border-radius: 50% 46% 52% 44%; transform: rotate(-4deg); } }
+.note { position: absolute; font-family: $font-hand; color: $pen-ink; line-height: 1.05; pointer-events: none;
+  &--q { top: 64px; right: 12px; width: 26%; font-size: 1.25rem; transform: rotate(-5deg); text-align: center;
+    svg { display: block; width: 70%; margin: 4px 0 0 -18%; fill: none; stroke: $pen-ink; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } }
+  &--gap { position: relative; display: block; margin-top: 10px; font-size: 1.2rem; transform: rotate(-2deg); transform-origin: left; }
 }
 
-/* ---------- What's in a report ---------- */
-.section-head { max-width: 620px; margin-bottom: $s6;
-  h2 { font-size: clamp(2rem, 3.6vw, 2.8rem); line-height: 1.08; margin-bottom: $s3; }
-  p { color: $ink-2; font-size: 1.04rem; } }
+.sticky { --r: 5deg; right: 3%; bottom: 13%; width: 30%; aspect-ratio: 1; z-index: 5; padding: 14px 16px; display: flex; flex-direction: column;
+  background: #ffd43b; color: $sheet-ink; font-family: $font-hand; line-height: 1;
+  box-shadow: 0 2px 2px rgb(0 0 0 / 0.2), 0 16px 30px rgb(0 0 0 / 0.35); animation-delay: 340ms;
+  &::before { content: ""; position: absolute; inset: 0 0 auto; height: 18%; background: rgb(0 0 0 / 0.05); }
+  &__big { font-size: clamp(2.6rem, 5vw, 3.6rem); font-weight: 700; }
+  &__small { font-size: 1.15rem; margin-bottom: auto; }
+  &__then { font-size: 1.15rem; color: $pen-ink; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+}
+@media (max-width: 560px) {
+  .sheet { width: 82%; padding: 18px 28% 18px 18px; font-size: 0.72rem; }
+  .sheet__head strong { font-size: 1.05rem; }
+  .note--q { font-size: 1rem; top: 46px; }
+  .note--gap { font-size: 1rem; }
+  .clip { padding: $s3; strong { font-size: 0.85rem; } ul { font-size: 0.7rem; } }
+  .sticky { padding: 10px; &__small, &__then { font-size: 0.95rem; } }
+}
 
-.parts {
-  max-width: 1240px; margin: 0 auto; padding: $s7 $s5; scroll-margin-top: 64px;
-  @media (max-width: 760px) { padding: $s6 $s4; }
-  &__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: $s4; }
+/* ---------- Section titles ---------- */
+.section-title { font-size: clamp(2rem, 3.8vw, 3.1rem); font-weight: 760; letter-spacing: -0.035em; line-height: 1.02; }
+.section-head { max-width: 720px; margin-bottom: $s6;
+  .section-title { margin-bottom: $s3; }
+  p { color: $ink-2; font-size: 1.06rem; max-width: 56ch; } }
+
+/* ---------- How it works ---------- */
+.how { @extend %wrap; padding-top: 104px; padding-bottom: $s6; scroll-margin-top: 16px;
+  .section-title { margin-bottom: $s6; max-width: 16ch; }
+  &__steps { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: $s5;
+    @media (max-width: 900px) { grid-template-columns: 1fr; max-width: 520px; } }
+  &__step { position: relative; padding: $s4 $s4 $s5; border-radius: 18px; background: $card;
+    border: 1.5px solid var(--btn-border); box-shadow: 0 3px 0 var(--edge);
+    .art { display: block; width: 100%; height: 168px; padding: $s2; border-radius: 12px; background: $paper-2; margin-bottom: $s4; }
+    h3 { font-size: 1.3rem; margin-bottom: $s2; padding-left: 2px; }
+    p { color: $ink-2; padding-left: 2px; } }
+  &__n { position: absolute; top: 28px; left: 28px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+    background: $mark; color: $on-mark; border: 1.5px solid #15172b; font-family: $font-display; font-weight: 700; }
 }
-.part {
-  grid-column: span 6; display: flex; flex-direction: column; gap: $s5;
-  padding: $s5; border-radius: 18px; background: $card; border: 1px solid $line;
-  transition: border-color $med $ease-out, opacity 700ms $ease-out, transform 700ms $ease-out;
-  transition-delay: 0s, calc(var(--i, 0) * 70ms), calc(var(--i, 0) * 70ms);
-  &:hover { border-color: $line-2; }
-  &--wide { grid-column: span 7; }
-  &--side { grid-column: span 5; }
-  &--third { grid-column: span 4; }
-  &__copy { h3 { font-size: 1.1rem; margin-bottom: $s2; } p { color: $ink-2; font-size: 0.93rem; max-width: 48ch; } }
-  > .pv { margin-top: auto; }
-  @media (max-width: 1000px) {
-    &--wide, &--side { grid-column: span 12; }
-    &--third { grid-column: span 6; }
-  }
-  @media (max-width: 640px) { &, &--wide, &--side, &--third, &--half { grid-column: span 12; } }
+
+/* ---------- The report tour ---------- */
+.report-tour { @extend %wrap; padding-top: 96px; padding-bottom: 104px; scroll-margin-top: 16px; }
+.tour { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: $s6; align-items: start;
+  @media (max-width: 980px) { grid-template-columns: 1fr; gap: $s4; }
+  &__list { display: grid; gap: 6px;
+    @media (max-width: 980px) { display: flex; overflow-x: auto; scrollbar-width: none; margin-inline: -$s4; padding: 2px $s4 6px; gap: $s2;
+      &::-webkit-scrollbar { display: none; } } }
+  &__item { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: $s2; align-items: start; width: 100%; padding: 14px 16px; text-align: left;
+    border: 1.5px solid transparent; border-radius: 14px; background: none; cursor: pointer; color: $ink-2;
+    transition: background $fast, border-color $fast, box-shadow $fast, color $fast;
+    &:hover:not(.is-on) { background: $paper-2; color: $ink; }
+    &.is-on { background: $card; color: $ink; border-color: var(--btn-border); box-shadow: 0 3px 0 var(--edge);
+      .tour__num { background: $mark; color: $on-mark; border-color: #15172b; } }
+    @media (max-width: 980px) { flex: none; width: auto; grid-template-columns: auto auto; align-items: center; padding: 8px 14px 8px 8px; } }
+  &__num { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; border: 1.5px solid $line-2;
+    font-family: $font-display; font-weight: 700; font-size: 0.78rem; transition: background $fast, color $fast; }
+  &__text { display: grid; gap: 4px; padding-top: 3px;
+    strong { font-family: $font-display; font-size: 1.04rem; font-weight: 650; letter-spacing: -0.01em; line-height: 1.25; }
+    span { display: none; font-size: 0.9rem; line-height: 1.5; color: $ink-2; } }
+  &__item.is-on &__text span { display: block; animation: fade 300ms $ease-out both; }
+  @media (max-width: 980px) {
+    &__text { padding-top: 0; strong { font-size: 0.92rem; white-space: nowrap; } }
+    &__item.is-on &__text span { display: none; } }
 }
-// At two columns the third of the three small cards takes the whole row
-.parts__grid > .part:nth-child(5) { @media (max-width: 1000px) { grid-column: span 12; } }
+.window { position: sticky; top: 24px; overflow: hidden; border-radius: 18px; background: $card;
+  border: 1.5px solid var(--btn-border); box-shadow: 0 4px 0 var(--edge), 0 30px 60px rgb(21 23 43 / 0.1);
+  &__bar { display: flex; align-items: center; gap: 7px; height: 42px; padding: 0 $s4; background: $paper-2; border-bottom: 1.5px solid $line-2;
+    i { width: 11px; height: 11px; border-radius: 50%; border: 1.2px solid rgb(21 23 43 / 0.5); }
+    i:nth-child(1) { background: #e5483b; } i:nth-child(2) { background: #ffd43b; } i:nth-child(3) { background: #8fe0b0; }
+    span { margin-left: $s2; font-size: 0.8rem; color: $ink-3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+  &__body { padding: $s5; min-height: 400px; display: flex; flex-direction: column; animation: rise 380ms $ease-out both;
+    @media (max-width: 640px) { padding: $s4; min-height: 0; }
+    > .pv { flex: 1; } }
+  &__title { display: flex; align-items: center; gap: $s2; margin-bottom: $s4; font-family: $font-display; font-size: 1.2rem; font-weight: 680; letter-spacing: -0.015em;
+    svg { width: 30px; height: 30px; padding: 6px; border-radius: 8px; background: $mark; color: $on-mark; } }
+}
 
 // Every preview sits in a recessed well, like a cut-out of the real report
-.pv { padding: $s4; border-radius: 12px; background: $paper-2; list-style: none; font-size: 0.86rem; }
+.pv { padding: $s5; border-radius: 12px; background: $paper-2; list-style: none; font-size: 0.92rem;
+  @media (max-width: 640px) { padding: $s4; } }
 
-.pv--match { display: flex; align-items: center; gap: $s5;
+.pv--match { display: flex; align-items: center; gap: $s6;
   .score-ring { flex: none; }
-  @media (max-width: 520px) { flex-direction: column; align-items: stretch; .score-ring { align-self: center; } } }
+  @media (max-width: 560px) { flex-direction: column; align-items: stretch; .score-ring { align-self: center; } } }
 .pv__stack { flex: 1; display: grid; gap: $s3; }
-.reqs { list-style: none; display: grid; gap: $s1;
-  &__row { display: flex; align-items: center; justify-content: space-between; gap: $s3; padding: 6px 10px; border-radius: 8px; background: $card;
-    em { font-style: normal; font-size: 0.74rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+.reqs { list-style: none; display: grid; gap: 6px;
+  &__row { display: flex; align-items: center; justify-content: space-between; gap: $s3; padding: 9px 12px; border-radius: 9px; background: $card; border: 1px solid $line;
+    em { font-style: normal; font-size: 0.75rem; font-weight: 650; padding: 2px 9px; border-radius: 999px; }
     &--met em { background: $ok-soft; color: $ok; }
     &--partial em { background: $warn-soft; color: $warn; }
     &--missing em { background: $bad-soft; color: $bad; }
-    &--planned em { background: $accent-soft; color: $accent; } } }
-.whatif { display: flex; align-items: center; gap: $s2; cursor: pointer; padding: 8px 10px; border-radius: 8px; border: 1px dashed $line-2;
-  input { width: 16px; height: 16px; accent-color: var(--accent); }
+    &--planned em { background: $mark; color: $on-mark; } } }
+.whatif { display: flex; align-items: center; gap: $s2; cursor: pointer; padding: 10px 12px; border-radius: 9px; border: 1.5px dashed $line-2;
+  transition: border-color $fast, background $fast;
+  &:hover { border-color: $ink-3; }
+  &:has(input:checked) { border-style: solid; border-color: var(--btn-border); background: $card; }
+  input { width: 17px; height: 17px; accent-color: #15172b; }
   span { flex: 1; }
-  b { color: $accent; font-weight: 600; } }
+  b { color: $ok; font-weight: 700; } }
 
-.pv--defend { display: grid; gap: $s2; }
-.bubble { max-width: 92%; padding: 8px 12px; border-radius: 12px; line-height: 1.45;
-  svg { width: 15px; height: 15px; vertical-align: -3px; margin-right: 4px; color: $ink-3; }
-  &--them { background: $card; border: 1px solid $line; border-bottom-left-radius: 4px; }
-  &--you { justify-self: end; background: $accent-soft; color: $ink; border-bottom-right-radius: 4px; } }
-.meter { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: $s3; margin-top: $s2; font-size: 0.8rem; color: $ink-2;
-  &__bar { height: 6px; border-radius: 3px; background: $line; overflow: hidden; i { display: block; height: 100%; background: $accent; border-radius: 3px; } }
-  b { color: $ink; font-weight: 600; } }
+.pv--defend { display: grid; gap: $s3; align-content: start; }
+.bubble { max-width: 88%; padding: 10px 14px; border-radius: 14px; line-height: 1.45;
+  svg { width: 15px; height: 15px; vertical-align: -3px; margin-right: 5px; color: $pen; }
+  &--them { background: $card; border: 1px solid $line-2; border-bottom-left-radius: 4px; }
+  &--you { justify-self: end; background: color-mix(in srgb, var(--mark) 45%, var(--card)); color: $ink; border-bottom-right-radius: 4px; } }
+.meter { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: $s3; margin-top: $s2; font-size: 0.82rem; color: $ink-2;
+  b { color: $ink; font-weight: 650; } }
+.meter__bar { height: 8px; border-radius: 4px; background: $line; overflow: hidden; i { display: block; height: 100%; background: $ok; border-radius: 4px; } }
 
-.pv--tailor { display: grid; gap: $s2;
-  li { padding: 8px 10px; border-radius: 8px; background: $card; border: 1px solid $line; p { line-height: 1.4; } }
-  li.is-flagged { border-style: dashed; border-color: alpha(warn, 0.5); p { color: $ink-3; } } }
-.trace { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 0.76rem; color: $ok;
-  svg { width: 13px; height: 13px; }
-  &--warn { color: $warn; } }
+.pv--tailor { display: grid; gap: $s3; align-content: start;
+  li { padding: 12px 14px; border-radius: 10px; background: $card; border: 1px solid $line-2; p { line-height: 1.45; } }
+  li.is-flagged { border-style: dashed; p { color: $ink-3; text-decoration: line-through; text-decoration-color: $pen; } } }
+.trace { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 0.8rem; font-weight: 560; color: $ok;
+  svg { width: 14px; height: 14px; }
+  &--warn { color: $pen; } }
 
-.pv--skim { display: grid; gap: $s2; }
-.mini-page { position: relative; height: 156px; padding: $s3 $s4; border-radius: 4px; background: $paper-object; box-shadow: 0 1px 3px rgb(0 0 0 / 0.1); overflow: hidden;
-  i { position: relative; display: block; height: 6px; margin-bottom: 9px; border-radius: 3px; background: rgb(29 33 31 / 0.14);
-    &.is-name { height: 10px; background: rgb(29 33 31 / 0.5); margin-bottom: 12px; } }
-  b { position: absolute; top: -3px; height: 12px; border-radius: 2px; background: $hl; }
-  &__hot { position: absolute; inset: 0 0 auto; height: 36%; border-bottom: 1px dashed rgb(31 107 86 / 0.6); background: rgb(31 107 86 / 0.06);
-    display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 6px 3px; font-size: 0.66rem; font-weight: 600; color: #1f6b56; } }
+.pv--skim { display: grid; gap: $s3; align-content: start; }
+.mini-page { position: relative; height: 210px; padding: $s4 $s5; border-radius: 4px; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.12), 0 10px 24px rgb(0 0 0 / 0.08); overflow: hidden;
+  i { position: relative; display: block; height: 7px; margin-bottom: 12px; border-radius: 3px; background: rgb(21 23 43 / 0.13);
+    &.is-name { height: 12px; background: rgb(21 23 43 / 0.75); margin-bottom: 16px; } }
+  b { position: absolute; top: -4px; height: 15px; border-radius: 2px; background: $hl; }
+  &__hot { position: absolute; inset: 0 0 auto; height: 38%; border-bottom: 2px dashed $pen-ink; background: rgb(217 59 43 / 0.05);
+    display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 8px 4px; font-family: $font-hand; font-size: 1.05rem; color: $pen-ink; } }
 
-.pv--radar { display: grid; gap: $s2;
-  li { display: grid; grid-template-columns: 84px minmax(0, 1fr) 52px; align-items: center; gap: $s3; color: $ink-2; }
-  b { text-align: right; font-weight: 500; font-size: 0.8rem; }
-  .radar__bar { height: 6px; border-radius: 3px; background: $line; i { display: block; height: 100%; border-radius: 3px; background: $ink-3; } }
-  li.is-top { color: $ink; font-weight: 560; .radar__bar i { background: $accent; } } }
+.pv--radar { display: grid; gap: $s3; align-content: start;
+  li { display: grid; grid-template-columns: 96px minmax(0, 1fr) 56px; align-items: center; gap: $s3; color: $ink-2; }
+  b { text-align: right; font-weight: 500; font-size: 0.84rem; }
+  .radar__bar { height: 10px; border-radius: 5px; background: $line; i { display: block; height: 100%; border-radius: 5px; background: $ink-3; } }
+  li.is-top { color: $ink; font-weight: 650; .radar__bar i { background: $pen; } } }
 
-.pv--proof { display: grid; gap: $s3; }
-.repo { display: flex; align-items: center; gap: $s2; padding: 8px 10px; border-radius: 8px; background: $card; border: 1px solid $line;
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.8rem;
+.pv--proof { display: grid; gap: $s4; align-content: start; }
+.repo { display: flex; align-items: center; gap: $s2; padding: 10px 12px; border-radius: 9px; background: $card; border: 1px solid $line-2;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.84rem;
   svg { width: 15px; height: 15px; color: $ink-3; } }
-.checks { list-style: none; display: grid; gap: 6px;
-  li { display: flex; align-items: center; gap: $s2; } svg { width: 15px; height: 15px; color: $ok; flex: none; } }
+.pv .checks { list-style: none; display: grid; gap: 8px;
+  li { display: flex; align-items: center; gap: $s2; } svg { width: 16px; height: 16px; color: $ok; flex: none; } }
 
-.pv--story { display: grid; place-items: center; padding: $s5 $s4; }
-// A ruled index card, the kind people write interview stories on
-.index-card { width: min(100%, 360px); padding: $s4 $s4 $s3; border-radius: 4px; color: $paper-ink; transform: rotate(-1deg);
-  background: $paper-object repeating-linear-gradient(to bottom, transparent 0 23px, rgb(70 120 180 / 0.16) 23px 24px);
-  background-position: 0 44px; border-top: 2px solid rgb(200 70 60 / 0.55);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 10px 24px rgb(0 0 0 / 0.12);
-  strong { display: block; font-family: $font-serif; font-weight: 400; font-size: 1.15rem; margin-bottom: $s2; }
-  dl { display: grid; grid-template-columns: auto 1fr; gap: 2px $s3; font-size: 0.8rem; line-height: 22px; margin-bottom: $s2; }
-  dt { color: rgb(29 33 31 / 0.55); }
-  .tiny { color: rgb(29 33 31 / 0.55); } }
+.pv--story { display: grid; place-items: center; padding: $s6 $s4; }
+// A ruled index card, the kind people write interview stories on, in handwriting
+.index-card { width: min(100%, 380px); padding: $s4 $s5 $s3; border-radius: 3px; color: $sheet-ink; transform: rotate(-1.5deg);
+  background: #fff repeating-linear-gradient(to bottom, transparent 0 25px, rgb(70 110 200 / 0.18) 25px 26px);
+  background-position: 0 50px; border-top: 3px solid rgb(217 59 43 / 0.6);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1), 0 14px 30px rgb(0 0 0 / 0.14);
+  strong { display: block; font-family: $font-hand; font-weight: 700; font-size: 1.6rem; line-height: 1.1; margin-bottom: $s2; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 0 $s3; font-size: 0.84rem; line-height: 26px; margin-bottom: $s2; }
+  dt { color: rgb(21 23 43 / 0.55); }
+  .tiny { color: rgb(21 23 43 / 0.55); } }
 
 /* ---------- Practice ---------- */
 .practice {
-  max-width: 1240px; margin: 0 auto; padding: $s7 $s5; scroll-margin-top: 64px;
-  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: $s7; align-items: center;
-  @media (max-width: 900px) { grid-template-columns: 1fr; gap: $s5; padding: $s6 $s4; }
-  &__photo { aspect-ratio: 4 / 3; border-radius: 20px; }
-  &__copy { h2 { font-size: clamp(2rem, 3.6vw, 2.8rem); line-height: 1.08; margin-bottom: $s4; }
-    > p { color: $ink-2; font-size: 1.04rem; margin-bottom: $s5; max-width: 46ch; } }
-  &__list { list-style: none; display: grid; gap: $s3; margin-bottom: $s6;
+  display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: $s7; align-items: center;
+  padding: 104px max(#{$s5}, calc((100% - 1192px) / 2)); background: $paper-2; scroll-margin-top: 0;
+  @media (max-width: 900px) { grid-template-columns: 1fr; gap: $s6; padding: $s7 $s4; }
+  &__copy { .section-title { margin-bottom: $s4; max-width: 15ch; }
+    > p { color: $ink-2; font-size: 1.06rem; margin-bottom: $s5; max-width: 46ch; } }
+  &__list { list-style: none; display: grid; gap: $s3; margin-bottom: $s6; font-weight: 500;
     li { display: flex; align-items: center; gap: $s3; }
-    svg { flex: none; width: 18px; height: 18px; padding: 3px; border-radius: 50%; background: $accent-soft; color: $accent; } }
+    svg { flex: none; width: 22px; height: 22px; padding: 4px; border-radius: 50%; background: $mark; color: $on-mark; stroke-width: 3; } }
 }
+.phone { position: relative; justify-self: center; width: 100%; max-width: 360px; padding: 52px 18px 18px; display: grid; gap: $s3;
+  border-radius: 44px; background: $card; border: 10px solid #15172b; box-shadow: 0 5px 0 #000, 0 40px 80px rgb(21 23 43 / 0.25);
+  font-size: 0.9rem;
+  &__notch { position: absolute; top: 12px; left: 50%; width: 96px; height: 24px; margin-left: -48px; border-radius: 999px; background: #15172b; }
+  &__head { text-align: center; font-size: 0.78rem; font-weight: 600; color: $ink-3; }
+  &__verdict { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: $s3; padding: 12px 14px; border-radius: 12px; background: $paper-2; font-size: 0.82rem;
+    b { font-weight: 700; } }
+  &__tip { font-family: $font-hand; font-size: 1.3rem; line-height: 1.1; color: $pen; padding: 0 4px; transform: rotate(-1.5deg); }
+  &__mic { display: flex; align-items: center; gap: $s3; margin-top: $s1; padding: 8px 8px 8px 16px; border-radius: 999px; border: 1.5px solid $line-2; }
+  &__mic-btn { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: $mark; color: $on-mark; border: 1.5px solid #15172b;
+    box-shadow: 0 2px 0 #15172b; svg { width: 20px; height: 20px; } }
+}
+.wave { flex: 1; display: flex; align-items: center; gap: 4px; height: 28px;
+  i { flex: 1; height: 100%; max-width: 4px; border-radius: 2px; background: $ink; transform-origin: center;
+    animation: wave 1.1s $ease-in-out infinite; animation-delay: calc(var(--i) * -90ms); } }
 
 /* ---------- Closing ---------- */
-.closing {
-  position: relative; isolation: isolate; overflow: hidden;
-  max-width: 1240px; margin: $s6 auto 0; border-radius: 24px;
-  @media (max-width: 1288px) { margin-inline: $s5; }
-  @media (max-width: 760px) { margin-inline: $s4; border-radius: 18px; }
-  &__photo { position: absolute; inset: 0; z-index: -2; }
-  &::after { content: ""; position: absolute; inset: 0; z-index: -1; background: rgb(10 34 28 / 0.8); }
-  &__inner { padding: clamp(56px, 9vw, 112px) $s5; text-align: center; color: #e6f2ed;
-    h2 { color: #fff; font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.08; max-width: 18ch; margin: 0 auto $s6; } }
+.closing { padding: clamp(80px, 11vw, 140px) $s5; text-align: center; background: #ffd43b; color: #15172b;
+  h2 { font-size: clamp(2.3rem, 5.4vw, 4.4rem); font-weight: 760; letter-spacing: -0.04em; line-height: 1.02; max-width: 15ch; margin: 0 auto $s6; color: #15172b; }
+  .btn--ink { --edge: #000; }
 }
+// The same red-pen ring as on the resume, around the words that matter
+.ring-pen { position: relative; white-space: nowrap;
+  &::after { content: ""; position: absolute; inset: -0.06em -0.22em -0.02em; border: 3px solid $pen-ink; border-radius: 50% 44% 52% 46%; transform: rotate(-2.5deg); } }
+
+.landing__foot { @extend %wrap; display: flex; align-items: center; justify-content: space-between; gap: $s4; flex-wrap: wrap;
+  padding-top: $s5; padding-bottom: $s5; font-size: 0.86rem; color: $ink-3;
+  .brand { font-size: 1rem; text-decoration: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .hl::after { animation: none; transform: skewX(-6deg); }
-  .scene, .hero__copy > * { animation: none; }
+  .hl::after, .swipe::before { animation: none; transform: skewX(-8deg); }
+  .desk > *, .hero__copy > * { animation: none; }
+  .desk > * { transform: rotate(var(--r, 0deg)); }
+  .wave i { animation: none; transform: scaleY(0.6); }
 }
