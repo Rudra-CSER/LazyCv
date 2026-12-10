@@ -1,86 +1,73 @@
-import { getAllInterviewReports , getInterviewReportById , generateInterviewReport, downloadInterviewPdf } from "../services/interview.api";
-import { InterviewContext } from "../interview.context";
-import {useContext} from "react";
+import { useCallback, useContext } from "react";
+import { InterviewContext } from "../interview.context.jsx";
+import {
+  getAllInterviewReports,
+  getInterviewReportById,
+  generateInterviewReport,
+  deleteInterviewReport,
+  downloadInterviewPdf,
+} from "../services/interview.api.js";
+
 export const useInterview = () => {
- 
- const context = useContext(InterviewContext)
- if(!context){
-    throw new Error("useInterview must be used within InterviewProvider")
- }
- const {report , loading , setReport , setLoading , reports , setReports} = context
- 
-  const generateReport = async({jobDescription , selfDescription , resumeFile}) => {
-    setLoading(true)
-    try {
-        const response = await generateInterviewReport({jobDescription , selfDescription , resumeFile})
-        setReport(response.interviewReport)
-        return response.interviewReport
-    } catch (error) {
-        console.log(error)
-        return null
-    } finally {
-        setLoading(false)
-    }
-  }
+  const context = useContext(InterviewContext);
+  if (!context) throw new Error("useInterview must be used within InterviewProvider");
+  const { report, setReport, reports, setReports, loading, setLoading } = context;
 
-   const getReportById = async(interviewId) => {
-    setLoading(true)
-    try {
-        const response = await getInterviewReportById(interviewId)
-        setReport(response.interviewReport)
-        return response.interviewReport
-    } catch (error) {
-        console.log(error)
-        return null
-    } finally {
-        setLoading(false)
-    }
-   }
-   const getReports = async() => {
-    setLoading(true)
-    try {
-        const response = await getAllInterviewReports()
-        setReports(response.interviewReports)
-        return response.interviewReports
-    } catch (error) {
-        console.log(error)
-        return null
-    } finally {
-        setLoading(false)
-    }
-   }
+  /** Throws on failure so the page can show the server's message. */
+  const generateReport = useCallback(
+    async (input) => {
+      setLoading(true);
+      try {
+        const created = await generateInterviewReport(input);
+        setReport(created);
+        setReports((list) => [
+          { _id: created._id, title: created.title, matchScore: created.matchScore, createdAt: created.createdAt },
+          ...list,
+        ]);
+        return created;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [setLoading, setReport, setReports]
+  );
 
-   const downloadPdf = async (interviewId) => {
-    try {
-        const blob = await downloadInterviewPdf(interviewId);
-        if (blob.type && blob.type !== "application/pdf") {
-            throw new Error("Server returned an error instead of a PDF");
-        }
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `interview-report-${interviewId}.pdf`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        return true;
-    } catch (error) {
-        console.error("PDF download error:", error);
-        return false;
-    }
-   }
+  const getReportById = useCallback(
+    async (id) => {
+      const found = await getInterviewReportById(id);
+      setReport(found);
+      return found;
+    },
+    [setReport]
+  );
 
-    return {
-        report,
-        loading,
-        setReport,
-        setLoading,
-        reports,
-        setReports,
-        generateReport,
-        getReportById,
-        getReports,
-        downloadPdf,
-    }
-}
+  const getReports = useCallback(async () => {
+    const list = await getAllInterviewReports();
+    setReports(list);
+    return list;
+  }, [setReports]);
+
+  const removeReport = useCallback(
+    async (id) => {
+      await deleteInterviewReport(id);
+      setReports((list) => list.filter((r) => r._id !== id));
+      setReport((current) => (current && current._id === id ? null : current));
+    },
+    [setReports, setReport]
+  );
+
+  const downloadPdf = useCallback(async (id, title) => {
+    const blob = await downloadInterviewPdf(id);
+    if (blob.type && blob.type !== "application/pdf") throw new Error("The server didn't send a PDF");
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${(title || "resume").replace(/[^\w-]+/g, "-").toLowerCase()}-resume.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }, []);
+
+  return { report, setReport, reports, setReports, loading, generateReport, getReportById, getReports, removeReport, downloadPdf };
+};

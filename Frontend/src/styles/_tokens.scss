@@ -1,0 +1,60 @@
+// Design tokens. Colours live in CSS variables (see _theme.scss) so light and dark share one stylesheet.
+$paper: var(--paper);
+$paper-2: var(--paper-2);
+$card: var(--card);
+$ink: var(--ink);
+$ink-2: var(--ink-2);
+$ink-3: var(--ink-3);
+$line: var(--line);
+$line-2: var(--line-2);
+
+$accent: var(--accent);
+$accent-2: var(--accent-2);
+$accent-soft: var(--accent-soft);
+$on-accent: var(--on-accent);
+
+$ok: var(--ok);
+$ok-soft: var(--ok-soft);
+$warn: var(--warn);
+$warn-soft: var(--warn-soft);
+$bad: var(--bad);
+$bad-soft: var(--bad-soft);
+// Highlighter yellow (primary actions, matched words) and red pen (an interviewer's notes)
+$mark: var(--mark);
+$on-mark: var(--on-mark);
+$pen: var(--pen);
+
+/// A theme colour at some opacity, e.g. alpha(accent, 0.2)
+@function alpha($name, $a) {
+  @return color-mix(in srgb, var(--#{$name}) #{$a * 100%}, transparent);
+}
+
+$font-display: "Bricolage Grotesque Variable", "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+$font-body: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+// Handwriting, only for an interviewer's notes in the margin
+$font-hand: "Caveat Variable", "Segoe Print", cursive;
+
+$r-sm: 8px;
+$r: 12px;
+$r-lg: 16px;
+$shadow: var(--shadow);
+$shadow-lg: var(--shadow-lg);
+
+$s1: 4px;
+$s2: 8px;
+$s3: 12px;
+$s4: 16px;
+$s5: 24px;
+$s6: 32px;
+$s7: 48px;
+$s8: 72px;
+
+// Motion: one easing family so everything moves the same way
+$ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+$ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+$fast: 140ms;
+$med: 260ms;
+$slow: 520ms;
+
+$bar-h: 60px;
+$bp-md: 820px;

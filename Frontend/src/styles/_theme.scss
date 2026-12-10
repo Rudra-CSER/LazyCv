@@ -1,0 +1,62 @@
+// Light and dark palettes. data-theme on <html> overrides the system setting.
+// Ink is a deep blue-black, like a ballpoint. Yellow is the highlighter, red is the interviewer's pen.
+@mixin light {
+  color-scheme: light;
+  --paper: #f4f3ee;
+  --paper-2: #e9e8e1;
+  --card: #ffffff;
+  --ink: #15172b;
+  --ink-2: #4a4e63;
+  --ink-3: #82869a;
+  --line: #e2e1da;
+  --line-2: #cbcac2;
+  --accent: #15172b;
+  --accent-2: #2a2e4d;
+  --accent-soft: #e6e7f0;
+  --on-accent: #ffffff;
+  --mark: #ffd43b;
+  --on-mark: #15172b;
+  --pen: #d93b2b;
+  --ok: #1d7a4c;
+  --ok-soft: #dff1e6;
+  --warn: #9a5c00;
+  --warn-soft: #fbecd0;
+  --bad: #c2321f;
+  --bad-soft: #fbe3de;
+  --edge: #15172b;
+  --btn-border: #15172b;
+  --shadow: 0 1px 0 rgb(21 23 43 / 0.04), 0 4px 14px rgb(21 23 43 / 0.05);
+  --shadow-lg: 0 2px 6px rgb(21 23 43 / 0.08), 0 24px 60px rgb(21 23 43 / 0.16);
+}
+@mixin dark {
+  color-scheme: dark;
+  --paper: #0f1120;
+  --paper-2: #1a1d33;
+  --card: #15182b;
+  --ink: #eceae2;
+  --ink-2: #a9abbb;
+  --ink-3: #757a90;
+  --line: #262a43;
+  --line-2: #363b58;
+  --accent: #eceae2;
+  --accent-2: #ffffff;
+  --accent-soft: #23273f;
+  --on-accent: #0f1120;
+  --mark: #ffd43b;
+  --on-mark: #15172b;
+  --pen: #ff6b5a;
+  --ok: #5ccf8e;
+  --ok-soft: #14301f;
+  --warn: #f0b54f;
+  --warn-soft: #33280f;
+  --bad: #ff7c6b;
+  --bad-soft: #3a1b17;
+  --edge: #04050b;
+  --btn-border: #4a5078;
+  --shadow: 0 1px 0 rgb(0 0 0 / 0.3), 0 6px 20px rgb(0 0 0 / 0.25);
+  --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.35), 0 24px 60px rgb(0 0 0 / 0.5);
+}
+
+:root { @include light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { @include dark; } }
+:root[data-theme="dark"] { @include dark; }

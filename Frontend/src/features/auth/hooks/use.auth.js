@@ -1,84 +1,63 @@
 import { useContext } from "react";
-import {AuthContext} from "../aut.context.jsx"
-import {InterviewContext} from "../../interview/interview.context.jsx"
-import {login,register,logout,verifyOtp} from "../services/auth.api.js"
+import { AuthContext } from "../aut.context.jsx";
+import { InterviewContext } from "../../interview/interview.context.jsx";
+import { login, register, logout, verifyOtp } from "../services/auth.api.js";
+import { errorMessage } from "../../../services/api.js";
 
+/** Each action returns { ok, message } so pages can show the server's reason. */
+export const useAuth = () => {
+  const { user, setUser, Loading, setLoading } = useContext(AuthContext);
+  const { setReports, setReport } = useContext(InterviewContext);
 
-export const useAuth = () =>{
-    const context = useContext(AuthContext)
-    const interviewContext = useContext(InterviewContext)
-
-    const {user,setUser,Loading,setLoading} = context
-    const {setReports, setReport} = interviewContext
-
-/** handeling user Login State */
-    const handelLogin = async ({email,password}) =>{
-        setLoading(true)
-        try{
-        const data = await login(email,password)
-        setUser(data.user)
-        return true
-        }catch(error){console.log(error);
-        return false
-        }finally{
-            setLoading(false)
-        }
-
-}
-/** handeling user Register State — now returns { requiresOtp, email } or false */
-const handelRegister = async ({username,email,password}) =>{
-    setLoading(true)
+  const handelLogin = async ({ email, password }) => {
+    setLoading(true);
     try {
-        const data = await register(username,email,password)
-        // Backend no longer creates the user here; it sends an OTP
-        return { requiresOtp: data.requiresOtp, email: data.email }
-    } catch(error) {
-        console.log(error)
-        return false
+      const data = await login(email, password);
+      setUser(data.user);
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, message: errorMessage(error, "Wrong email or password.") };
     } finally {
-        setLoading(false)
+      setLoading(false);
     }
-}
+  };
 
-/** verify OTP and complete registration */
-const handelVerifyOtp = async ({email, otp}) => {
-    setLoading(true)
+  const handelRegister = async ({ username, email, password }) => {
+    setLoading(true);
     try {
-        const data = await verifyOtp(email, otp)
-        setUser(data.user)
-        return true
-    } catch(error) {
-        console.log(error)
-        return false
+      const data = await register(username, email, password);
+      return { ok: true, requiresOtp: data.requiresOtp, email: data.email };
+    } catch (error) {
+      return { ok: false, message: errorMessage(error, "That username or email may already be in use.") };
     } finally {
-        setLoading(false)
+      setLoading(false);
     }
-}
+  };
 
-
-/** handeling user Logout State */
-const handelLogout = async () =>{
-    setLoading(true)
+  const handelVerifyOtp = async ({ email, otp }) => {
+    setLoading(true);
     try {
-        await logout()
-    } catch(error) {
-        console.log(error)
+      const data = await verifyOtp(email, otp);
+      setUser(data.user);
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, message: errorMessage(error, "That code is wrong or has expired.") };
     } finally {
-        setUser(null)
-        // Clear cached interview data so the next user never sees a previous user's reports
-        setReport(null)
-        setReports([])
-        setLoading(false)
+      setLoading(false);
     }
-}
+  };
 
+  const handelLogout = async () => {
+    try {
+      await logout();
+    } catch {
+      /* the token is cleared either way */
+    } finally {
+      setUser(null);
+      setReport(null);
+      setReports([]);
+    }
+  };
 
-return {
-    user,
-    Loading,
-    handelLogin,
-    handelRegister,
-    handelVerifyOtp,
-    handelLogout}
-}
-
+  return { user, Loading, handelLogin, handelRegister, handelVerifyOtp, handelLogout };
+};
